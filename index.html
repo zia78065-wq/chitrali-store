@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chitrali Soughat | Enterprise Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial;background:#eef2f7}
+header{background:linear-gradient(135deg,#020617,#1e293b);color:#fff;padding:30px;text-align:center}
+header h1{margin:0;font-size:32px}
+header p{opacity:.9}
+.section{max-width:1300px;margin:25px auto;background:#fff;padding:25px;border-radius:18px;box-shadow:0 15px 35px rgba(0,0,0,.1)}
+.hidden{display:none}
+input,select,textarea{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #cbd5f5}
+button{padding:12px;border:none;border-radius:30px;background:#2563eb;color:#fff;font-size:15px;cursor:pointer}
+.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#e0e7ff;padding:20px;border-radius:16px;text-align:center;font-weight:bold}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.product{background:#fff;border-radius:18px;padding:15px;box-shadow:0 10px 25px rgba(0,0,0,.1)}
+.product img{width:100%;height:170px;object-fit:cover;border-radius:14px}
+.in{color:green;font-weight:bold}
+.out{color:red;font-weight:bold}
+footer{text-align:center;background:#020617;color:#cbd5f5;padding:15px}
+</style>
+</head>
+<body><header>
+<h1>Chitrali Soughat Enterprise Store</h1>
+<p>Enterprise Level Ecommerce & Business Management</p>
+</header><section class="section" id="login">
+<h2>Enterprise Admin Login</h2>
+<input id="pass" type="password" placeholder="Admin Password">
+<button onclick="login()">Login</button>
+</section><section class="section hidden" id="enterprise">
+<h2>Enterprise Dashboard</h2>
+<div class="dashboard">
+<div class="card">Total Products<br><span id="tp">0</span></div>
+<div class="card">Total Orders<br><span id="to">0</span></div>
+<div class="card">Revenue (Rs)<br><span id="rev">0</span></div>
+</div>
+</section><section class="section hidden" id="admin">
+<h2>Product & Stock Management</h2>
+<input id="name" placeholder="Product Name">
+<input id="price" placeholder="Price">
+<input id="img" placeholder="Image URL">
+<select id="stock"><option value="in">In Stock</option><option value="out">Out of Stock</option></select>
+<button onclick="addProduct()">Add Product</button>
+</section><section class="section hidden">
+<h2>Products</h2>
+<div class="products" id="plist"></div>
+</section><section class="section hidden" id="orders">
+<h2>Order History</h2>
+<div id="olist"></div>
+</section><section class="section hidden" id="payments">
+<h2>Payment Methods</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px">
+  <div class="card">
+    <h3>EasyPaisa</h3>
+    <p>Account Name: <b>Chitrali Soughat</b></p>
+    <p>Account Number: <b>0327-5568401</b></p>
+  </div>
+  <div class="card">
+    <h3>JazzCash</h3>
+    <p>Account Name: <b>Chitrali Soughat</b></p>
+    <p>Account Number: <b>0327-5568401</b></p>
+  </div>
+  <div class="card">
+    <h3>Bank Transfer</h3>
+    <p>Bank: <b>National Bank of Pakistan</b></p>
+    <p>Account Name: <b>Chitrali Soughat</b></p>
+    <p>IBAN: <b>PK00NBP000000000000</b></p>
+  </div>
+</div>
+</section><footer>© 2025 Chitrali Soughat Enterprise</footer><script>
+const PASSWORD='032755';
+let products=JSON.parse(localStorage.getItem('ep_products'))||[];
+let orders=JSON.parse(localStorage.getItem('ep_orders'))||[];
+
+const loginBox=document.getElementById('login');
+const enterprise=document.getElementById('enterprise');
+const admin=document.getElementById('admin');
+const plist=document.getElementById('plist');
+const olist=document.getElementById('olist');
+const tp=document.getElementById('tp');
+const to=document.getElementById('to');
+const rev=document.getElementById('rev');
+
+function login(){
+  if(pass.value===PASSWORD){
+    loginBox.classList.add('hidden');
+    enterprise.classList.remove('hidden');
+    admin.classList.remove('hidden');
+    render();
+  }else alert('Wrong Password');
+}
+
+function save(){
+  localStorage.setItem('ep_products',JSON.stringify(products));
+  localStorage.setItem('ep_orders',JSON.stringify(orders));
+  render();
+}
+
+function addProduct(){
+  products.push({name:name.value,price:price.value,img:img.value||'https://via.placeholder.com/300',stock:stock.value});
+  save();
+}
+
+function order(p){
+  orders.push({product:p.name,price:p.price,date:new Date().toLocaleString()});
+  save();
+  window.open(`https://wa.me/92${'03275568401'.substring(1)}?text=Order: ${p.name}`);
+}
+
+function render(){
+  tp.innerText=products.length;
+  to.innerText=orders.length;
+  rev.innerText=orders.reduce((a,b)=>a+Number(b.price||0),0);
+  plist.innerHTML='';
+  products.forEach(p=>{
+    plist.innerHTML+=`<div class='product'><img src='${p.img}'><h3>${p.name}</h3><div>Rs ${p.price}</div><div class='${p.stock}'>${p.stock==='out'?'Out of Stock':'In Stock'}</div><button ${p.stock==='out'?'disabled':''} onclick='order(${JSON.stringify(p)})'>Order</button></div>`;
+  });
+  olist.innerHTML='';
+  orders.forEach(o=>{
+    olist.innerHTML+=`<p>${o.date} - ${o.product} - Rs ${o.price}</p>`;
+  });
+}
+
+render();
+</script></body>
+</html>
